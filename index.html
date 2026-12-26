@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SHITTY MOUSE</title>
+  <meta name="description" content="Drag and drop a gem with a cursor that moves in curves." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="" />
+  <meta property="og:title" content="SHITTY MOUSE" />
+  <meta property="og:description" content="Drag and drop a gem with a cursor that moves in curves." />
+  <meta property="og:image" content="share-card.png?v=card2" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="SHITTY MOUSE" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="SHITTY MOUSE" />
+  <meta name="twitter:description" content="Drag and drop a gem with a cursor that moves in curves." />
+  <meta name="twitter:image" content="share-card.png?v=card2" />
+  <meta name="twitter:image:alt" content="SHITTY MOUSE" />
+  <script>
+    (function () {
+      var pageUrl = location.origin + location.pathname;
+      var imageUrl = new URL("share-card.png?v=card2", location.href).href;
+      function setMeta(selector, value) {
+        var el = document.querySelector(selector);
+        if (el) el.setAttribute("content", value);
+      }
+      setMeta('meta[property="og:url"]', pageUrl);
+      setMeta('meta[property="og:image"]', imageUrl);
+      setMeta('meta[name="twitter:image"]', imageUrl);
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Bungee&family=Lilita+One&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=complete2" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+</head>
+<body>
+  <div id="app">
+    <div class="bg-dots" aria-hidden="true"></div>
+    <div class="bg-stripes" aria-hidden="true"></div>
+
+    <header class="hud">
+      <div class="hud-side hud-left">
+        <button type="button" id="fullscreen-btn" class="chunky-btn tiny">FULLSCREEN</button>
+        <button type="button" id="start-over-btn" class="chunky-btn tiny">START OVER</button>
+      </div>
+      <h1 class="title">SHITTY MOUSE</h1>
+      <div class="hud-side hud-right">
+        <div class="stat-pill">
+          <span class="stat-label">TIME</span>
+          <span id="timer">00:00.00</span>
+        </div>
+        <div class="stat-pill score-pill">
+          <span class="stat-label">SCORE</span>
+          <span id="score">0/1000</span>
+        </div>
+      </div>
+    </header>
+
+    <p id="hint" class="hint">DRAG THE GEM ALONG THE DOTTED LINE TO THE DROP ZONE.</p>
+
+    <svg id="path-guide" class="path-guide" aria-hidden="true">
+      <line id="path-line" class="path-line"></line>
+    </svg>
+
+    <svg id="guides" class="guides" aria-hidden="true">
+      <defs>
+        <clipPath id="guide-clip">
+          <rect id="guide-clip-rect" x="0" y="0" width="100%" height="100%"></rect>
+        </clipPath>
+      </defs>
+      <path id="angle-arc" class="angle-arc" clip-path="url(#guide-clip)"></path>
+      <path id="angle-arrow" class="guide-arrow"></path>
+      <text id="angle-label" class="angle-label"></text>
+      <text id="reach-label" class="angle-label"></text>
+      <line id="anchor-line" class="anchor-line"></line>
+      <path id="magnitude-arrow" class="guide-arrow"></path>
+    </svg>
+
+    <div id="target" class="target" hidden>
+      <span>DROP</span>
+    </div>
+    <div id="token" class="token" hidden>
+      <span class="drag-label">DRAG</span>
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <polygon points="32,4 58,24 48,58 16,58 6,24" fill="#ffe14a" stroke="#7a3b00" stroke-width="4" />
+        <polygon points="32,12 50,26 32,34 14,26" fill="#fff6b0" />
+        <polygon points="32,34 50,26 44,52 32,56" fill="#ff9f1a" />
+        <polygon points="32,34 14,26 20,52 32,56" fill="#ff6b00" />
+      </svg>
+    </div>
+
+    <div id="cursor" class="cursor" aria-hidden="true">
+      <svg viewBox="0 0 32 32">
+        <path d="M3 2 L3 26 L10 20 L14 30 L18 28 L14 18 L24 18 Z" fill="#fff" stroke="#1a1020" stroke-width="2" stroke-linejoin="round" />
+      </svg>
+    </div>
+
+    <div id="start-overlay" class="overlay">
+      <div class="panel start-panel">
+        <h2>READY<span class="ready-mark">?</span></h2>
+        <p>YOUR GOAL IS JUST TO DRAG AND DROP A GEM.<br>EASIER SAID THAN DONE WHEN YOUR CURSOR MOVES IN CURVES, NOT STRAIGHT LINES.</p>
+        <p class="sub">GOOD LUCK!</p>
+        <button type="button" id="start-btn" class="chunky-btn">PLAY</button>
+      </div>
+    </div>
+
+    <div id="complete-overlay" class="overlay" hidden>
+      <div class="panel complete-panel">
+        <h2>GAME COMPLETE</h2>
+        <div class="times">
+          <div class="time-pair">
+            <div class="time-row">
+              <span>SCORE</span>
+              <strong id="final-score">0/1000</strong>
+            </div>
+            <div class="time-row">
+              <span>TIME</span>
+              <strong id="final-time">00:00.00</strong>
+            </div>
+          </div>
+          <div class="time-pair">
+            <div class="time-row">
+              <span>BEST SCORE</span>
+              <strong id="best-score">0/1000</strong>
+            </div>
+            <div class="time-row">
+              <span>BEST TIME</span>
+              <strong id="best-time">00:00.00</strong>
+            </div>
+          </div>
+        </div>
+        <p id="play-count" class="play-count" hidden></p>
+        <p class="complete-msg">Thanks for playing Shitty Mouse!
+
+Shitty Mouse is a 2D version of raycast control on all VR headsets. It's meant to show why raycast is just as shitty in 3D as this mouse is in 2D. If this shitty mouse is the equivalent of raycasting in VR, what is the equivalent of a REAL mouse in VR?</p>
+        <div class="created-by">
+          <p class="created-by-label">CREATED BY:</p>
+          <a class="created-link created-link-x" href="https://x.com/SciFiUIGuy" target="_blank" rel="noopener noreferrer">
+            <svg class="created-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.727-8.835L1.254 2.25H8.08l4.253 5.622L18.244 2.25zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+            </svg>
+            <span class="created-url">x.com/SciFiUIGuy</span>
+          </a>
+          <a class="created-link created-link-github" href="https://github.com/SciFiUIGuy" target="_blank" rel="noopener noreferrer">
+            <svg class="created-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="currentColor" d="M12 2C6.477 2 2 6.486 2 12.021c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.009-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.004.071 1.532 1.032 1.532 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.56 9.56 0 0 1 2.504.337c1.909-1.296 2.747-1.026 2.747-1.026.546 1.378.203 2.397.1 2.65.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.31.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.025 10.025 0 0 0 22 12.021C22 6.486 17.523 2 12 2z"/>
+            </svg>
+            <span class="created-url">github.com/SciFiUIGuy</span>
+          </a>
+        </div>
+        <div class="complete-actions">
+          <button type="button" id="torture-btn" class="chunky-btn">TORTURE YOUR FRIENDS WITH THIS GAME</button>
+          <button type="button" id="retry-btn" class="chunky-btn">TRY AGAIN</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="share-overlay" class="overlay share-overlay" hidden>
+      <div class="panel share-panel">
+        <h2>SHARE</h2>
+        <div class="share-grid">
+          <a class="share-link" data-network="x" href="https://x.com/intent/tweet" target="_blank" rel="noopener noreferrer">X</a>
+          <a class="share-link" data-network="facebook" href="https://www.facebook.com/sharer/sharer.php" target="_blank" rel="noopener noreferrer">FACEBOOK</a>
+          <a class="share-link" data-network="instagram" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">INSTAGRAM</a>
+          <a class="share-link" data-network="tiktok" href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer">TIKTOK</a>
+          <a class="share-link" data-network="reddit" href="https://www.reddit.com/submit" target="_blank" rel="noopener noreferrer">REDDIT</a>
+          <a class="share-link" data-network="hn" href="https://news.ycombinator.com/submitlink" target="_blank" rel="noopener noreferrer">HACKER NEWS</a>
+        </div>
+        <p id="share-status" class="share-status" hidden></p>
+        <button type="button" id="share-close-btn" class="chunky-btn">CLOSE</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="supabase-config.js?v=dialogmouse2"></script>
+  <script src="game.js?v=dialogmouse2"></script>
+</body>
+</html>
